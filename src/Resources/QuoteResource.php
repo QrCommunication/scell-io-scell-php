@@ -117,10 +117,12 @@ class QuoteResource
 
     /**
      * Recupere un devis par son ID.
+     *
+     * @param  array<string, mixed>  $query  Query params (ex: ['sub_tenant_id' => '...'])
      */
-    public function get(string $id): Quote
+    public function get(string $id, array $query = []): Quote
     {
-        $response = $this->http->get("quotes/{$id}");
+        $response = $this->http->get("quotes/{$id}", $query);
         return Quote::fromArray($response['data']);
     }
 
@@ -146,10 +148,12 @@ class QuoteResource
 
     /**
      * Supprime un devis en statut brouillon.
+     *
+     * @param  array<string, mixed>  $query  Query params (ex: ['sub_tenant_id' => '...'])
      */
-    public function delete(string $id): void
+    public function delete(string $id, array $query = []): void
     {
-        $this->http->delete("quotes/{$id}");
+        $this->http->delete("quotes/{$id}", $query);
     }
 
     /**
@@ -172,10 +176,14 @@ class QuoteResource
      * Annule un devis.
      *
      * @param string $reason Motif d'annulation (optionnel)
+     * @param string|null $subTenantId Sub-tenant scope (optionnel)
      */
-    public function cancel(string $id, string $reason = ''): Quote
+    public function cancel(string $id, string $reason = '', ?string $subTenantId = null): Quote
     {
         $payload = $reason !== '' ? ['reason' => $reason] : [];
+        if ($subTenantId !== null && $subTenantId !== '') {
+            $payload['sub_tenant_id'] = $subTenantId;
+        }
         $response = $this->http->post("quotes/{$id}/cancel", $payload);
         return Quote::fromArray($response['data']);
     }
@@ -264,11 +272,12 @@ class QuoteResource
     /**
      * Telecharge le PDF du devis (contenu binaire).
      *
+     * @param  array<string, mixed>  $query  Query params (ex: ['sub_tenant_id' => '...'])
      * @return string Contenu binaire du PDF
      */
-    public function pdf(string $id): string
+    public function pdf(string $id, array $query = []): string
     {
-        return $this->http->getRaw("quotes/{$id}/pdf");
+        return $this->http->getRaw("quotes/{$id}/pdf", $query);
     }
 
     /**
