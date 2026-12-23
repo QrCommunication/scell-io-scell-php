@@ -28,7 +28,9 @@ readonly class QuoteLine
      */
     public static function fromArray(array $data): self
     {
-        $unitPrice = (float) ($data['unit_price'] ?? 0);
+        // The API returns `unit_price_ht` (see QuoteLineResource); `unit_price`
+        // is only a legacy alias. Prefer the canonical field.
+        $unitPrice = (float) ($data['unit_price_ht'] ?? $data['unit_price'] ?? 0);
         $quantity  = (float) ($data['quantity'] ?? 1);
         $taxRate   = (float) ($data['tax_rate'] ?? 20);
         $totalHt   = (float) ($data['total_ht'] ?? round($unitPrice * $quantity, 2));
